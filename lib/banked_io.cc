@@ -46,7 +46,7 @@ class BasicBankedIO : public BankedIO {
     Status WriteByte(const AddressType& addr, const uint8_t data) override {
         uint8_t orig = 0;
         if (!addr.bits.full()) {
-            RETURN_IF_ERROR(ReadByte(addr, &orig));
+            RETURN_IF_ERROR(ReadByte(addr.full_byte(), &orig));
         }
         RETURN_IF_ERROR(SelectBank(addr.bank));
         RETURN_IF_ERROR(port_io_->WriteByte(addr_port_, addr.addr));
@@ -59,7 +59,6 @@ class BasicBankedIO : public BankedIO {
         } else {
             return OkStatus();
         }
-
     }
 
     Status ReadWord(const AddressType& addr, uint16_t* data) override {

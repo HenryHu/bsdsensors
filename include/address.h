@@ -51,6 +51,10 @@ struct BankedAddress {
         return ((uint32_t)1 << width()) - 1;
     }
 
+    BankedAddress full_byte() const {
+        return BankedAddress(bank, addr);
+    }
+
     bool IsAllOnes(const uint16_t value) const {
         uint32_t all_ones = (1 << width()) - 1;
         return value == all_ones;

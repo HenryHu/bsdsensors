@@ -17,3 +17,7 @@ endforeach()
 add_executable(util_test util_test.cc test_main.cc)
 target_link_libraries(util_test bsdsensors GTest::gtest)
 add_test(NAME util_test COMMAND util_test)
+
+add_executable(banked_io_test banked_io_test.cc test_main.cc)
+target_link_libraries(banked_io_test bsdsensors GTest::gtest GTest::gmock)
+add_test(NAME banked_io_test COMMAND banked_io_test)
