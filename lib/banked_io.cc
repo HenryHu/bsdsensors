@@ -188,7 +188,7 @@ std::unique_ptr<BankedIO> CreateBasicBankedIO(
             port_io);
 }
 
-std::unique_ptr<BankedIO> CreateECSpacecBankedIO(
+std::unique_ptr<BankedIO> CreateECSpaceBankedIO(
     const PortAddress page_port, const PortAddress index_port,
     const PortAddress data_port, PortIO* port_io) {
     return std::make_unique<ECSpaceBankedIO>(page_port, index_port, data_port,

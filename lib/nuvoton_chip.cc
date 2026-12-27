@@ -129,7 +129,7 @@ class NuvotonChipImpl : public NuvotonChip {
                         LOG(INFO) << "EC ports: 0x" << hex << page_port
                             << " 0x" << index_port << " 0x" << data_port << endl;
 
-                        banked_io_ = CreateECSpacecBankedIO(page_port,
+                        banked_io_ = CreateECSpaceBankedIO(page_port,
                                 index_port, data_port, port_io_.get());
                     } else {
                         const PortAddress addr_port = port_base_ + kAddrPortOffset;
