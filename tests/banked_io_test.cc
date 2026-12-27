@@ -21,6 +21,7 @@ const BankedAddress kBankSelect = {0x00, kBankSelectAddr};
 
 constexpr int kBank = 0x03;
 constexpr int kAddress = 0x04;
+constexpr int kAddress2 = 0x05;
 constexpr uint8_t kValue = 0x5A;
 
 class BankedIOTest : public ::testing::Test {
@@ -161,7 +162,10 @@ TEST_F(BankedIOTest, WriteBytePartialMultiLower) {
         .Times(4)
         .WillRepeatedly(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
-        .Times(4)
+        .Times(2)
+        .WillRepeatedly(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress2))
+        .Times(2)
         .WillRepeatedly(Return(OkStatus()));
 
     EXPECT_CALL(port_io, ReadByte(kDataPort, _))
@@ -175,7 +179,7 @@ TEST_F(BankedIOTest, WriteBytePartialMultiLower) {
         .WillOnce(Return(OkStatus()));
     EXPECT_TRUE(io->WriteByte(
                 {kBank, kAddress, {3},
-                {kBank, kAddress, {1}}}, 0x3).ok());
+                {kBank, kAddress2, {1}}}, 0x3).ok());
 }
 
 }
