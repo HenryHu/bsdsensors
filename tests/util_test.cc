@@ -1,7 +1,5 @@
 #include <gtest/gtest.h>
 #include <glog/logging.h>
-#include <gflags/gflags.h>
-#include <gtest/gtest.h>
 
 #include "util.h"
 
