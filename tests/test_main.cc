@@ -11,9 +11,5 @@ int main(int argc, char **argv) {
     gflags::ParseCommandLineFlags(&argc, &argv, true);
     testing::InitGoogleTest(&argc, argv);
     FLAGS_stderrthreshold = 0;
-
-    CHECK(!FLAGS_testdata_path.empty());
-    CHECK(!FLAGS_testin_filename.empty());
-    CHECK(!FLAGS_testout_sensors_filename.empty());
     return RUN_ALL_TESTS();
 }

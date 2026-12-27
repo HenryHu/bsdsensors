@@ -32,11 +32,17 @@ ProtoType LoadTestProto(const std::string& path) {
 }
 
 TestData LoadTestInput() {
+    CHECK(!FLAGS_testdata_path.empty());
+    CHECK(!FLAGS_testin_filename.empty());
+
     return LoadTestProto<TestData>(
             FLAGS_testdata_path + "/" + FLAGS_testin_filename);
 }
 
 SensorsProto LoadTestOutputSensors() {
+    CHECK(!FLAGS_testdata_path.empty());
+    CHECK(!FLAGS_testout_sensors_filename.empty());
+
     return LoadTestProto<SensorsProto>(
             FLAGS_testdata_path + "/" + FLAGS_testout_sensors_filename);
 }
