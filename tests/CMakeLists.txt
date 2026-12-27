@@ -13,3 +13,7 @@ foreach(CHIP IN LISTS CHIPS)
         --testout_sensors_filename ${CHIP}_sensors.pb.txt
     )
 endforeach()
+
+add_executable(util_test util_test.cc test_main.cc)
+target_link_libraries(util_test bsdsensors GTest::gtest)
+add_test(NAME util_test COMMAND util_test)
