@@ -13,6 +13,7 @@ using ::testing::Return;
 using ::testing::_;
 using ::testing::DoAll;
 using ::testing::SetArgPointee;
+using ::testing::InSequence;
 
 constexpr PortAddress kAddrPort = 0x80; 
 constexpr PortAddress kDataPort = 0x81; 
@@ -36,6 +37,7 @@ class BankedIOTest : public ::testing::Test {
 };
 
 TEST_F(BankedIOTest, ReadByteFull) {
+    InSequence s;
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
         .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
@@ -51,6 +53,7 @@ TEST_F(BankedIOTest, ReadByteFull) {
 }
 
 TEST_F(BankedIOTest, ReadBytePartialLower) {
+    InSequence s;
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
         .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
@@ -66,6 +69,7 @@ TEST_F(BankedIOTest, ReadBytePartialLower) {
 }
 
 TEST_F(BankedIOTest, ReadBytePartialUpper) {
+    InSequence s;
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
         .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
@@ -81,6 +85,7 @@ TEST_F(BankedIOTest, ReadBytePartialUpper) {
 }
 
 TEST_F(BankedIOTest, WriteByteFull) {
+    InSequence s;
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
         .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
@@ -93,59 +98,87 @@ TEST_F(BankedIOTest, WriteByteFull) {
 }
 
 TEST_F(BankedIOTest, WriteBytePartialLower) {
+    InSequence s;
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
-        .WillOnce(Return(OkStatus()))
         .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
-        .WillOnce(Return(OkStatus()))
         .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
-        .WillOnce(Return(OkStatus()))
         .WillOnce(Return(OkStatus()));
-
     EXPECT_CALL(port_io, ReadByte(kDataPort, _))
         .WillOnce(DoAll(SetArgPointee<1>(kValue),
                     Return(OkStatus())));
+
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
+        .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, kValue | 0xF))
         .WillOnce(Return(OkStatus()));
     EXPECT_TRUE(io->WriteByte({kBank, kAddress, {3, 0}}, 0xF).ok());
 }
 
 TEST_F(BankedIOTest, WriteBytePartialUpper) {
+    InSequence s;
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
-        .WillOnce(Return(OkStatus()))
         .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
-        .WillOnce(Return(OkStatus()))
         .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
-        .WillOnce(Return(OkStatus()))
         .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, ReadByte(kDataPort, _))
         .WillOnce(DoAll(SetArgPointee<1>(kValue),
                     Return(OkStatus())));
+
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
+        .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, kValue | 0xF0))
         .WillOnce(Return(OkStatus()));
     EXPECT_TRUE(io->WriteByte({kBank, kAddress, {7, 4}}, 0xF).ok());
 }
 
 TEST_F(BankedIOTest, WriteBytePartialMultiUpper) {
+    InSequence s;
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
-        .Times(4)
-        .WillRepeatedly(Return(OkStatus()));
+        .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
-        .Times(4)
-        .WillRepeatedly(Return(OkStatus()));
+        .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
-        .Times(4)
-        .WillRepeatedly(Return(OkStatus()));
-
+        .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, ReadByte(kDataPort, _))
         .WillOnce(DoAll(SetArgPointee<1>(0x00),
-                    Return(OkStatus())))
+                    Return(OkStatus())));
+
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kDataPort, 0x80))
+        .WillOnce(Return(OkStatus()));
+
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, ReadByte(kDataPort, _))
         .WillOnce(DoAll(SetArgPointee<1>(0x80),
                     Return(OkStatus())));
-    EXPECT_CALL(port_io, WriteByte(kDataPort, 0x80))
+
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
         .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, 0xA0))
         .WillOnce(Return(OkStatus()));
@@ -155,28 +188,45 @@ TEST_F(BankedIOTest, WriteBytePartialMultiUpper) {
 }
 
 TEST_F(BankedIOTest, WriteBytePartialMultiLower) {
+    InSequence s;
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
-        .Times(4)
-        .WillRepeatedly(Return(OkStatus()));
+        .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
-        .Times(4)
-        .WillRepeatedly(Return(OkStatus()));
+        .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
-        .Times(2)
-        .WillRepeatedly(Return(OkStatus()));
-    EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress2))
-        .Times(2)
-        .WillRepeatedly(Return(OkStatus()));
-
+        .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, ReadByte(kDataPort, _))
         .WillOnce(DoAll(SetArgPointee<1>(0x00),
-                    Return(OkStatus())))
-        .WillOnce(DoAll(SetArgPointee<1>(0x08),
                     Return(OkStatus())));
+
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress))
+        .WillOnce(Return(OkStatus()));
     EXPECT_CALL(port_io, WriteByte(kDataPort, 0x08))
         .WillOnce(Return(OkStatus()));
-    EXPECT_CALL(port_io, WriteByte(kDataPort, 0x0A))
+
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
         .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress2))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, ReadByte(kDataPort, _))
+        .WillOnce(DoAll(SetArgPointee<1>(0x00),
+                    Return(OkStatus())));
+
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kBankSelectAddr))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kDataPort, kBank))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kAddrPort, kAddress2))
+        .WillOnce(Return(OkStatus()));
+    EXPECT_CALL(port_io, WriteByte(kDataPort, 0x02))
+        .WillOnce(Return(OkStatus()));
+
     EXPECT_TRUE(io->WriteByte(
                 {kBank, kAddress, {3},
                 {kBank, kAddress2, {1}}}, 0x3).ok());
