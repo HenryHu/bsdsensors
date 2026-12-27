@@ -313,6 +313,49 @@ TEST_F(ECSpaceBankedIOTest, ReadBytePartialUpper) {
     EXPECT_EQ(data, (kValue & 0xF0) >> 4);
 }
 
+TEST_F(ECSpaceBankedIOTest, ReadWordFull) {
+    InSequence s;
+    // Read byte 1
+    EXPECT_CALL(port_io, ReadByte(kPagePort, _))
+        .WillOnce(DoAll(SetArgPointee<1>(kReadyValue),
+                    Return(OkStatus())));
+    EXPECT_CALL(port_io, WriteByte(kPagePort, kBank))
+        .WillOnce(Return(OkStatus()));
+
+    EXPECT_CALL(port_io, ReadByte(kIndexPort, _))
+        .WillOnce(DoAll(SetArgPointee<1>(kReadyValue),
+                    Return(OkStatus())));
+    EXPECT_CALL(port_io, WriteByte(kIndexPort, kAddress))
+        .WillOnce(Return(OkStatus()));
+
+    EXPECT_CALL(port_io, ReadByte(kDataPort, _))
+        .WillOnce(DoAll(SetArgPointee<1>(0x5A),
+                    Return(OkStatus())));
+
+    // Read byte 2
+    EXPECT_CALL(port_io, ReadByte(kPagePort, _))
+        .WillOnce(DoAll(SetArgPointee<1>(kReadyValue),
+                    Return(OkStatus())));
+    EXPECT_CALL(port_io, WriteByte(kPagePort, kBank2))
+        .WillOnce(Return(OkStatus()));
+
+    EXPECT_CALL(port_io, ReadByte(kIndexPort, _))
+        .WillOnce(DoAll(SetArgPointee<1>(kReadyValue),
+                    Return(OkStatus())));
+    EXPECT_CALL(port_io, WriteByte(kIndexPort, kAddress2))
+        .WillOnce(Return(OkStatus()));
+
+    EXPECT_CALL(port_io, ReadByte(kDataPort, _))
+        .WillOnce(DoAll(SetArgPointee<1>(0xA5),
+                    Return(OkStatus())));
+
+    uint16_t data;
+    EXPECT_TRUE(io->ReadWord(
+                {kBank, kAddress, {},
+                {kBank2, kAddress2, {}}}, &data).ok());
+    EXPECT_EQ(data, 0x5AA5);
+}
+
 TEST_F(ECSpaceBankedIOTest, WriteByteFull) {
     InSequence s;
     EXPECT_CALL(port_io, ReadByte(kPagePort, _))
