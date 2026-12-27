@@ -142,7 +142,7 @@ class ECSpaceBankedIO : public BankedIO {
     Status WriteByte(const AddressType& addr, const uint8_t data) override {
         uint8_t orig = 0;
         if (!addr.bits.full()) {
-            RETURN_IF_ERROR(ReadByte(addr, &orig));
+            RETURN_IF_ERROR(ReadByte(addr.full_byte(), &orig));
         }
 
         SelectPageAndIndex(addr);
